@@ -1,0 +1,15 @@
+extends layout
+
+block content
+    .container
+        .col-lg-12
+            h3 Welcome to gqdbmyadmin.
+            P Please choose your db type to manage.
+            a(href="/jade?page=nedb") nedb
+            br
+            a(href="/jade?page=sqlite") sqlite
+            br
+            a(href="/mongo") mongodb
+            br
+            a(href="/mysql") mysql
+            br

@@ -1,0 +1,10 @@
+extends layout
+
+block content
+    .container
+        .col-lg-12
+            img(src="/images/404.jpg")
+    script.
+        setTimeout(function(){
+            window.location.replace("/");
+        },10000)

@@ -1,0 +1,29 @@
+body
+{
+    background-color:#555;
+}
+.container
+{
+    background-color:#EEE;
+}
+.input
+{
+    width:100%
+}
+button,label{
+    margin:2px;
+}
+#findform{
+    display:inline-block;
+    width:29%; align-content: start; align-items: start; vertical-align: top;
+}
+#datacontainer{
+    display:inline-block;
+    padding:10px;
+    width:70%;
+    height:100%;
+    overflow:scroll;
+}
+td:hover{
+    background-color: #EEF;
+}
