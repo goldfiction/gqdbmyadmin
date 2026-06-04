@@ -12,7 +12,8 @@
     "gqdoq":"",
     "sjson5":"",
     "dirty-json":"",
-    "better-sqlite3":""
+    "better-sqlite3":"",
+    "mongodb":""
   },
   "devDependencies": {
     "gqtest": ">=0.0.17",
@@ -22,13 +23,13 @@
   },
   "scripts": {
     "start": "node --require coffeescript/register app.coffee",
-    "run:watch": "nodemon --delay 2 -q -x \"npm start\"",
+    "run:watch": "nodemon --delay 6 -q -x \"npm start\"",
     "run:forever":"forever start -c 'npm start'",
     "testexpress": "node --require coffeescript/register trial/testexpress.coffee",
     "testapp": "node --require coffeescript/register app.coffee",
     "testnedb": "node --require coffeescript/register trial/testnedb.coffee",
     "test": "coffee test.coffee",
-    "test:watch": "nodemon --delay 2 -q -x \"npm test\"",
+    "test:watch": "nodemon --delay 6 -q -x \"npm test\"",
     "test:slow": "mocha --openssl-legacy-provider --require coffeescript/register --no-color --reporter min -t 20000 test/test.slow.coffee",
     "install:nobin": "npm install --no-bin-links --no-optional --omit=optional --ignore-scripts",
     "install:prod": "npm install --production",

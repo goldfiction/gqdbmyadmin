@@ -1,10 +1,14 @@
-process.env['NODE_TLS_REJECT_UNAUTHORIZED'] = '1'
+process.env["NODE_TLS_REJECT_UNAUTHORIZED"] = "1"
 
-gqexpress=require 'gqexpress'
-nedblib=require './nedblib.coffee'
-sqlitelib=require './sqlitelib.coffee'
+gqexpress=require "gqexpress"
+nedblib=require "./nedblib.coffee"
+sqlitelib=require "./sqlitelib.coffee"
+mongolib=require "./mongolib.coffee"
+mysqllib=require "./mysqllib.coffee"
 
-user=""
+that=this
+
+user=null
 db=null
 try
   user=require './user.js'
@@ -24,47 +28,14 @@ startserver=()->
     use:(app,o)->
       app.use (err, req, res, next)->
         if err
+          console.log err
           res.render "error404",pageAttr
         else
           next()
-      app.post "/nedb/connect",(req,res)->
-        db=nedblib.createDB(req.body.path)
-        res.send 200,"OK"
-      app.post "/nedb/index",nedblib.indexHandle
-      app.post "/nedb/uniqueindex",nedblib.uniqueIndexHandle
-      app.post "/nedbfind",nedblib.findHandle
-      app.all "/nedbopt",nedblib.handler()
-      app.post "/sqlite/connect",(req,res)->
-        db=sqlitelib.createDB(req.body.path)
-        res.send 200,"OK"
-      app.post "/sqlite/insert",(req,res)->
-        result=sqlitelib.insertBulk db,req.body.data.sql,req.body.data.data,(e,r)->
-          if e
-            console.log e
-            res.send 403,"System Error."
-          else 
-            res.send 200,"OK"
-      app.post "/sqlite/find",(req,res)->
-        result=sqlitelib.find db,req.body.table,(e,r)->
-          if e
-            console.log e
-            res.send 403,"System Error."
-          else 
-            res.send 200,r
-      app.post "/sqlite/exec",(req,res)->
-        result=sqlitelib.exec db,req.body.query,(e,r)->
-          if e
-            console.log e
-            res.send 403,"System Error."
-          else 
-            res.send 200,"OK"
-      app.post "/sqlite/tables",(req,res)->
-        sqlitelib.listTables db,(e,r)->
-          if e
-            console.log e
-            res.send 403,"System Error."
-          else 
-            res.send 200,r          
+      app=nedblib.appHandler app
+      app=sqlitelib.appHandler app
+      app=mongolib.appHandler app
+      app=mysqllib.appHandler app
       app.get "/jade",(req,res)->
         res.render req.query.page,pageAttr
       app.get "/",(req,res)->

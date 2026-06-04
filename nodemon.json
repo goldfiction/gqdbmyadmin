@@ -2,18 +2,20 @@
     "restartable": "rs",
     "ignore": [
       ".git",
-      "node_modules/**/node_modules"
+      "node_modules/**/node_modules",
+      "data.json"
     ],
     "verbose": false,
     "watch": [
         "test/",
         "*.coffee",
-        "*.js"
+        "*.js",
+        "*.json"
     ],
     "env": {
       "NODE_ENV": "development"
     },
-    "ext": "js,coffee",
+    "ext": "js,coffee,json",
     "events": {
         "restart": "echo \"App restarted due to:\n'$FILENAME'\" with title \"nodemon\""
     }

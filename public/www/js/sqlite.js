@@ -31,7 +31,7 @@ $(document).ready(function () {
     $("#findButton").on("click", function () {
 
         console.log(JSON.parse($("#findblock").val()))
-        $.post("/sqlite/find",{table:$("#dbinput").val(),find:$("#findblock").val()},function (data, status) {
+        $.post("/sqlite/find",{table:$("#dbinput").val(),find:$("#findblock").val(),data:$("#datablock").val()},function (data, status) {
             console.log(data)
             //$("#data").text(JSON.stringify(JSON.parse(data), null, 2))
             data = JSON.parse(data)
@@ -50,11 +50,12 @@ $(document).ready(function () {
             alert("entry created")
         }).fail(function (resp) { alert(resp.responseText) })
     })
+    // TODO: make delete work
     $("#deleteButton").on("click", function () {
         $.ajax({
-            url: '/nedbopt',
-            type: 'DELETE', // Specify the method here
-            data: {query:JSON.parse($("#findblock").val())},
+            url: '/sqlite/delete',
+            type: 'POST', // Specify the method here
+            data: {query:JSON.parse($("#datablock").val())},
             success: function(result) {
                 alert("entry deleted")
             },

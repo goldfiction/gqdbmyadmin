@@ -141,3 +141,14 @@ cleanStr=(str)->
         res.send 200,"OK"     
   catch e
     log e
+
+nedblib=this
+@appHandler=(app)->
+  app.post "/nedb/connect",(req,res)->
+    db=nedblib.createDB(req.body.path)
+    res.send 200,"OK"
+  app.post "/nedb/index",nedblib.indexHandle
+  app.post "/nedb/uniqueindex",nedblib.uniqueIndexHandle
+  app.post "/nedbfind",nedblib.findHandle
+  app.all "/nedbopt",nedblib.handler()
+  return app

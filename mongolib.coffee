@@ -1,0 +1,207 @@
+mongodb = require("mongodb").MongoClient
+ObjectID = require('mongodb').ObjectID
+
+that=this
+
+@newID=()->
+  new ObjectID()
+
+@isConnected=(dbClient,cb)->
+  if !dbClient
+    cb null,false
+  
+  try
+    #// Send a lightweight ping command to the admin database
+    await dbClient.db("admin").command({ ping: 1 })
+    cb null,true
+  catch error
+    cb error,false
+
+isConnected=@isConnected
+
+# @doconnect
+
+# input:
+# o
+# o.url
+# o.db
+# o.collection
+
+# output:
+# o.clientObj
+# o.dbObj
+# o.collectionObj
+# o
+@doconnect=(o,cb)->
+  isConnected o.clientObj,(e,r)->
+    if o.reconnect||!r
+      mongodb.connect o.url,{ useNewUrlParser: true },(e, client)->
+        db=client.db(o.db)
+        collection=db.collection(o.collection)
+        o.clientObj=client
+        o.dbObj=db
+        o.collectionObj=collection
+        cb e,o
+    else
+      cb e,o
+
+doconnect=@doconnect
+
+# @find
+# [o.collectionObj]
+# o.key
+
+# docs
+
+@find=(o,cb)->
+  doconnect o,(e,o)->
+    collection=o.collectionObj||keepO.collectionObj
+    collection.find(o.key).toArray (e,docs)->
+      cb(e,docs)
+
+# @create
+#input
+# [o.collectionObj]
+# o.data
+
+#output
+# o.data._id
+# o.data.enabled
+# o.data.updateTime
+# o.data.createTime
+@create=(o,cb)->
+  doconnect o,(e,o)->
+    collection=o.collectionObj||keepO.collectionObj
+    o.data.updateTime=new Date()
+    o.data.createTime=new Date()
+    o.data._id=new ObjectID()
+    o.data.enabled=true
+    that.find o,(e,docs)->
+      if docs.length==0
+        collection.insertOne o.data,(e,r)->
+          cb e,r.ops
+      else
+        cb null,[]
+      o.clientObj.close()
+
+@upsert=(o,cb)->
+  doconnect o,(e,o)->
+    collection=o.collectionObj
+    o.data.updateTime=new Date()
+    delete o.data._id
+    collection.updateMany o.key,
+      $set:o.data
+    ,
+      upsert:true
+    ,(e,r)->
+      collection.find(o.data).toArray cb
+      o.clientObj.close()
+
+upsert=@upsert
+
+@update=(o,cb)->
+  doconnect o,(e,o)->
+    collection=o.collectionObj||keepO.collectionObj
+    o.data.updateTime=new Date()
+    collection.updateMany o.key,
+      $set:o.data
+    ,
+      upsert:false
+    ,(e,r)->
+      collection.find(o.data).toArray cb
+
+update=@update
+
+@disable=(o,cb)->
+  o.data={}
+  o.data.enabled=false
+  o.data.updateTime=new Date()
+  upsert(o,cb)
+
+@delete=(o,cb)->
+  doconnect o,(e,o)->
+    collection=o.collectionObj||keepO.collectionObj
+    that.find o,(e,docs)->
+      collection.deleteMany o.key,(e,r)->
+        result=r.result
+        result.docs=docs
+        cb e,result
+        #o.clientObj.close()
+
+mongolib=this
+keepO=null
+@appHandler=(app)->
+  
+  app.post "/mongo/connect",(req,res)->
+    o=req.body||keepO
+    mongolib.doconnect o,(e,o)->
+      if e
+        log e
+        res.send 404,e.Message
+        keepO=o
+      else 
+        res.send 200,"OK"
+  
+  app.post "/mongo/index",(req,res)->
+    o=req.body||keepO
+    mongolib.index o,(e,o)->
+      if e
+        log e
+        res.send 404,e.Message
+      else 
+        res.send 200,"OK"
+  
+  app.post "/mongo/create",(req,res)->
+    o=req.body||keepO
+    mongolib.create o,(e,o)->
+      if e
+        log e
+        res.send 404,e.Message
+      else
+        res.send 200,"OK"
+  
+  app.post "/mongo/read",(req,res)->
+    o=req.body||keepO
+    mongolib.find o,(e,docs)->
+      if e
+        log e
+        res.send 404,e.Message
+      else
+        res.send 200,JSON.stringify(docs)
+  
+  app.post "/mongo/update",(req,res)->
+    o=req.body||keepO
+    mongolib.update o,(e,r)->
+      if e
+        log e
+        res.send 404,e.Message
+      else
+        res.send 200,JSON.stringify(r)
+  
+  app.post "/mongo/disable",(req,res)->
+    o=req.body||keepO
+    mongolib.disable o,(e,o)->
+      if e
+        log e
+        res.send 404,e.Message
+      else
+        res.send 200,"OK"
+  
+  app.post "/mongo/delete",(req,res)->
+    o=req.body||keepO
+    mongolib.delete o,(e,o)->
+      if e
+        log e
+        res.send 404,e.Message
+      else
+        res.send 200,"OK"
+  
+  app.post "/mongo/upsert",(req,res)->
+    o=req.body||keepO
+    mongolib.upsert o,(e,o)->
+      if e
+        log e
+        res.send 404,e.Message
+      else
+        res.send 200,"OK"
+  return app

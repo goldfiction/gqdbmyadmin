@@ -1,0 +1,43 @@
+extends layout
+
+block content
+    script(src="/js/mongo.js")
+    .container
+        .col-lg-12
+            h3 sqlite view
+            a(href="/") <-Back
+            br
+            div#findform.box
+                label connect
+                button#connectButton Connect
+                button Import
+                button Export
+                br
+                input#connectinput.input(type="input",name="connect",value="./db/sqlite.db")
+                br
+                label table
+                input#dbinput.input(type="input",name="table",value="cats")
+                br
+                label find
+                button#findButton Find
+                button#deleteButton Delete
+                button#executeButton Exec
+                br
+                textarea#findblock.input(row=1) {}
+                br
+                label data
+                button#createButton Create
+                button#updateButton Update
+                button#upsertButton Upsert
+                br
+                textarea#datablock.input(row=10) {}
+                br
+                label option
+                input(type='checkbox', name='useoption', checked=false)
+                label use option
+                br
+                textarea#optionblock.input(row=3) {}
+                br
+
+            div#datacontainer.box
+                table#datatable

@@ -54,10 +54,32 @@ log=console.log
     log e
     cb e
 
-@find=(db,table,cb)->
+# //TODO: Delete
+# //TODO: Update
+# //TODO: Upsert
+
+@find=(db,table,query,cb)->
   try
-    data = db.prepare('SELECT * FROM '+table).all()
+    #console.log table
+    #console.log query
+    opt=""
+    sql='SELECT * FROM '+table
+    if query && Object.keys(query).length != 0 && query.constructor == Object
+      # this check if query is not {}
+      opt=" WHERE "
+      arr=[]
+      val=0
+      for key,value of query
+        arr.push key+" = ?"
+        val=value
+      opt+=arr[0]
+      sql='SELECT * FROM '+table+opt
+      data = db.prepare(sql).all(val)
+    else
+      data = db.prepare(sql).all()
+    console.log sql
     cb null,JSON.stringify(data)
+
   catch e
     log e
     cb e
@@ -75,7 +97,7 @@ log=console.log
     console.log sql
     console.log data
     stmt = db.prepare(sql);
-    for entry of data
+    for entry in data
         info = stmt.run(entry);
         log info.changes
     cb()
@@ -85,3 +107,38 @@ log=console.log
 # INSERT INTO cats VALUES(?,?)
 # data=
 # [{"cat1",10}]
+
+sqlitelib=this
+@appHandler=(app)->
+  app.post "/sqlite/connect",(req,res)->
+    db=sqlitelib.createDB(req.body.path)
+    res.send 200,"OK"
+  app.post "/sqlite/insert",(req,res)->
+    result=sqlitelib.insertBulk db,req.body.data.sql,req.body.data.data,(e,r)->
+      if e
+        console.log e
+        res.send 403,"System Error."
+      else 
+        res.send 200,"OK"
+  app.post "/sqlite/find",(req,res)->
+    result=sqlitelib.find db,req.body.table,JSON.parse(req.body.data),(e,r)->
+      if e
+        console.log e
+        res.send 403,"System Error."
+      else 
+        res.send 200,r
+  app.post "/sqlite/exec",(req,res)->
+    result=sqlitelib.exec db,req.body.query,(e,r)->
+      if e
+        console.log e
+        res.send 403,"System Error."
+      else 
+        res.send 200,"OK"
+  app.post "/sqlite/tables",(req,res)->
+    sqlitelib.listTables db,(e,r)->
+      if e
+        console.log e
+        res.send 403,"System Error."
+      else 
+        res.send 200,r
+  return app          
