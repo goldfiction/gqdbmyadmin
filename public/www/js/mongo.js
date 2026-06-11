@@ -12,26 +12,13 @@ fixJSON = function (data) {
 
 $(document).ready(function () {
     $("#connectButton").on("click",function(){
-        $.post("/mongo/connect",{path:$("#connectinput").val()},function(data,status){
-            //alert(data)
-            $.post("/mongo/db", {}, function (data, status) {
-                console.log(data)
-            })
+        $.post("/mongo/connect",{url:$("#connectinput").val(),db:$("#dbinput").val(),collection:$("#collectioninput").val()},function(data,status){
+            console.log(data)
         })
     })
-    $("#executeButton").on("click", function () {
-        $.post("/sqlite/exec", { query: $("#findblock").val() }, function (data, status) {
-            //console.log(status)
-            //console.log(data)
-            if (status == "success") {
-                alert("OK")
-            }
-        }).fail(function (resp) { alert(resp.responseText) })
-    })
     $("#findButton").on("click", function () {
-
         console.log(JSON.parse($("#findblock").val()))
-        $.post("/sqlite/find",{table:$("#dbinput").val(),find:$("#findblock").val(),data:$("#datablock").val()},function (data, status) {
+        $.post("/mongo/read",{key:JSON.parse($("#findblock").val()),url:$("#connectinput").val(),db:$("#dbinput").val(),collection:$("#collectioninput").val()},function (data, status) {
             console.log(data)
             //$("#data").text(JSON.stringify(JSON.parse(data), null, 2))
             data = JSON.parse(data)
@@ -46,16 +33,27 @@ $(document).ready(function () {
         })
     })
     $("#createButton").on("click", function () {
-        $.post("/sqlite/insert", { data: { data:JSON.parse($("#datablock").val()),sql:$("#findblock").val() } }, function (data, status) {
+        $.post("/mongo/create", {
+            key: JSON.parse($("#datablock").val()),
+            data: JSON.parse($("#datablock").val()),
+            sql: $("#findblock").val(),
+            url: $("#connectinput").val(),
+            db: $("#dbinput").val(),
+            collection: $("#collectioninput").val()
+        }, function(data, status) {
             alert("entry created")
         }).fail(function (resp) { alert(resp.responseText) })
     })
-    // TODO: make delete work
     $("#deleteButton").on("click", function () {
         $.ajax({
-            url: '/sqlite/delete',
+            url: '/mongo/delete',
             type: 'POST', // Specify the method here
-            data: {query:JSON.parse($("#datablock").val())},
+            data: {
+                key: JSON.parse($("#findblock").val()),
+                url: $("#connectinput").val(),
+                db: $("#dbinput").val(),
+                collection: $("#collectioninput").val()
+            },
             success: function(result) {
                 alert("entry deleted")
             },
@@ -65,11 +63,17 @@ $(document).ready(function () {
         });
     })
     $("#updateButton").on("click", function () {
-        data = {query: { find: $("#findblock").val(), data: $("#datablock").val() }};
+        data = {
+            key: JSON.parse($("#findblock").val()),
+            data: JSON.parse($("#datablock").val()),
+            url: $("#connectinput").val(),
+            db: $("#dbinput").val(),
+            collection: $("#collectioninput").val()
+        };
         console.log(JSON.stringify(data))
         $.ajax({
-            url: '/nedbopt',
-            type: 'PUT', // Specify the method here
+            url: '/mongo/update',
+            type: 'POST', // Specify the method here
             data: data,
             success: function(result) {
                 alert("entry updated")
@@ -80,11 +84,17 @@ $(document).ready(function () {
         });
     })
     $("#upsertButton").on("click", function () {
-        data = {query: { find: $("#findblock").val(), data: $("#datablock").val() }};
+        data = {
+            key: JSON.parse($("#findblock").val()),
+            data: JSON.parse($("#datablock").val()),
+            url: $("#connectinput").val(),
+            db: $("#dbinput").val(),
+            collection: $("#collectioninput").val()
+        };
         console.log(JSON.stringify(data))
         $.ajax({
-            url: '/nedbopt',
-            type: 'PATCH', // Specify the method here
+            url: '/mongo/upsert',
+            type: 'POST', // Specify the method here
             data: data,
             success: function(result) {
                 alert("entry upserted")
@@ -94,40 +104,4 @@ $(document).ready(function () {
             }
         });
     })
-
-    $("#indexButton").on("click", function () {
-        data = {query: { field: $("#findblock").val()}};
-        console.log(JSON.stringify(data))
-        $.ajax({
-            url: '/nedb/index',
-            type: 'POST', // Specify the method here
-            data: data,
-            success: function(result) {
-                alert("index created")
-            },
-            error: function(xhr, status, error) {
-                alert("Error:"+ error);
-            }
-        });
-    })
-
-    $("#uniqueIndexButton").on("click", function () {
-        data = {query: { field: $("#findblock").val()}};
-        console.log(JSON.stringify(data))
-        $.ajax({
-            url: '/nedb/uniqueindex',
-            type: 'POST', // Specify the method here
-            data: data,
-            success: function(result) {
-                alert("index created")
-            },
-            error: function(xhr, status, error) {
-                //console.log(xhr)
-                //console.log(status)
-                //console.log(error)
-                alert("Error:"+ xhr.responseText);
-            }
-        });
-    })
-
 });

@@ -1,0 +1,49 @@
+extends layout
+
+block content
+    script(src="/js/mysql.js")
+    .container
+        .col-lg-12
+            h3 mysql view
+            a(href="/") <-Back
+            br
+            div#findform.box
+                label connect
+                button Import
+                button Export
+                br
+                label host
+                input#hostinput.halfinput(type="input",name="host",value="mysql")
+                label port
+                input#portinput.halfinput(type="input",name="port",value="3306")
+                br
+                label user
+                input#usernameinput.halfinput(type="input",name="username",value="admin")
+                label pass
+                input#passwordinput.halfinput(type="password",name="password",value="password")
+                br
+                label db
+                input#dbinput.halfinput(type="input",name="db",value="db")
+                label table
+                input#tableinput.halfinput(type="input",name="table",value="test")
+                br
+                label find
+                button#findButton Find
+                button#deleteButton Delete
+                br
+                textarea#findblock.input(row=1) {}
+                br
+                label data
+                button#upsertButton Upsert
+                br
+                textarea#datablock.input(row=10) {}
+                br
+                label option
+                input(type='checkbox', name='useoption', checked=false)
+                label use option
+                br
+                textarea#optionblock.input(row=3) {}
+                br
+
+            div#datacontainer.box
+                table#datatable

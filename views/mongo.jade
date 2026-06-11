@@ -4,7 +4,7 @@ block content
     script(src="/js/mongo.js")
     .container
         .col-lg-12
-            h3 sqlite view
+            h3 mongo view
             a(href="/") <-Back
             br
             div#findform.box
@@ -13,15 +13,17 @@ block content
                 button Import
                 button Export
                 br
-                input#connectinput.input(type="input",name="connect",value="./db/sqlite.db")
+                input#connectinput.input(type="input",name="connect",value="mongodb://admin1:password@192.168.2.50:27017/?authSource=admin")
                 br
-                label table
-                input#dbinput.input(type="input",name="table",value="cats")
+                label db
+                input#dbinput.input(type="input",name="db",value="test")
+                br
+                label collection
+                input#collectioninput.input(type="input",name="collection",value="users")
                 br
                 label find
                 button#findButton Find
                 button#deleteButton Delete
-                button#executeButton Exec
                 br
                 textarea#findblock.input(row=1) {}
                 br

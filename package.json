@@ -7,24 +7,25 @@
   "main": "app.coffee",
   "node_version": "18.20.2",
   "dependencies": {
-    "gqexpress":"",
-    "nedb":"",
-    "gqdoq":"",
-    "sjson5":"",
-    "dirty-json":"",
-    "better-sqlite3":"",
-    "mongodb":""
+    "better-sqlite3": "",
+    "dirty-json": "",
+    "gqdoq": "",
+    "gqexpress": "",
+    "gqmysql2": "",
+    "mongodb": "^3.7.4",
+    "nedb": "",
+    "sjson5": ""
   },
   "devDependencies": {
-    "gqtest": ">=0.0.17",
     "coffeescript": "2.7.0",
-    "nodemon": "3.1.10",
-    "forever":"2.0.0"
+    "forever": "2.0.0",
+    "gqtest": ">=0.0.17",
+    "nodemon": "3.1.10"
   },
   "scripts": {
     "start": "node --require coffeescript/register app.coffee",
     "run:watch": "nodemon --delay 6 -q -x \"npm start\"",
-    "run:forever":"forever start -c 'npm start'",
+    "run:forever": "forever start -c 'npm start'",
     "testexpress": "node --require coffeescript/register trial/testexpress.coffee",
     "testapp": "node --require coffeescript/register app.coffee",
     "testnedb": "node --require coffeescript/register trial/testnedb.coffee",

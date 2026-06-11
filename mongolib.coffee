@@ -1,6 +1,8 @@
 mongodb = require("mongodb").MongoClient
 ObjectID = require('mongodb').ObjectID
 
+log=console.log
+
 that=this
 
 @newID=()->
@@ -15,7 +17,7 @@ that=this
     await dbClient.db("admin").command({ ping: 1 })
     cb null,true
   catch error
-    cb error,false
+    cb null,false
 
 isConnected=@isConnected
 
@@ -33,9 +35,11 @@ isConnected=@isConnected
 # o.collectionObj
 # o
 @doconnect=(o,cb)->
-  isConnected o.clientObj,(e,r)->
-    if o.reconnect||!r
-      mongodb.connect o.url,{ useNewUrlParser: true },(e, client)->
+  log o
+  keepO=keepO||{}
+  isConnected o.clientObj||keepO.clientObj,(e,r)->
+    if o.reconnect||(!r)
+      mongodb.connect o.url,{useUnifiedTopology: true},(e, client)->
         db=client.db(o.db)
         collection=db.collection(o.collection)
         o.clientObj=client
@@ -56,6 +60,8 @@ doconnect=@doconnect
 @find=(o,cb)->
   doconnect o,(e,o)->
     collection=o.collectionObj||keepO.collectionObj
+    if (o&&o.key&&o.key._id)
+      o.key._id=new ObjectID(o.key._id)
     collection.find(o.key).toArray (e,docs)->
       cb(e,docs)
 
@@ -76,26 +82,33 @@ doconnect=@doconnect
     o.data.createTime=new Date()
     o.data._id=new ObjectID()
     o.data.enabled=true
+    delete o.data.id
     that.find o,(e,docs)->
       if docs.length==0
         collection.insertOne o.data,(e,r)->
           cb e,r.ops
       else
         cb null,[]
-      o.clientObj.close()
 
 @upsert=(o,cb)->
   doconnect o,(e,o)->
     collection=o.collectionObj
     o.data.updateTime=new Date()
-    delete o.data._id
+    if (o&&o.key&&o.key._id)
+      o.key._id=new ObjectID(o.key._id)
+    if (o&&o.data&&o.data._id)
+      delete o.data._id
     collection.updateMany o.key,
       $set:o.data
     ,
       upsert:true
     ,(e,r)->
-      collection.find(o.data).toArray cb
-      o.clientObj.close()
+      if e
+        log e
+      collection.find(o.data).toArray (e,docs)->
+        if e
+          log e
+        cb e,docs
 
 upsert=@upsert
 
@@ -103,6 +116,10 @@ upsert=@upsert
   doconnect o,(e,o)->
     collection=o.collectionObj||keepO.collectionObj
     o.data.updateTime=new Date()
+    if (o&&o.key&&o.key._id)
+      o.key._id=new ObjectID(o.key._id)
+    if (o&&o.data&&o.data._id)
+      delete o.data._id
     collection.updateMany o.key,
       $set:o.data
     ,
@@ -121,6 +138,8 @@ update=@update
 @delete=(o,cb)->
   doconnect o,(e,o)->
     collection=o.collectionObj||keepO.collectionObj
+    if (o&&o.key&&o.key._id)
+      o.key._id=new ObjectID(o.key._id)
     that.find o,(e,docs)->
       collection.deleteMany o.key,(e,r)->
         result=r.result
@@ -162,11 +181,13 @@ keepO=null
   
   app.post "/mongo/read",(req,res)->
     o=req.body||keepO
+    log o
     mongolib.find o,(e,docs)->
       if e
         log e
         res.send 404,e.Message
       else
+        log docs
         res.send 200,JSON.stringify(docs)
   
   app.post "/mongo/update",(req,res)->
