@@ -1,0 +1,33 @@
+-> mongo import
+-> mongo export
+-> nedb import
+-> nedb export
+-> mysql import
+-> mysql export
+-> sqlite import
+-> sqlite export
+
+vv -> mongo SQL
+vv -> sqlite change exec to SQL
+vv -> mysql delete
+vv -> mysql upsert
+vv -> mysql SQL
+
+--> sqlite find
+--> sqlite all things redo
+--> sqlite SQL
+-> sqlite connect to in memory data
+
+-> db list
+-> table list
+-> data preview
+-> store connect info in cookie
+-> color themes
+-> quick commnad line
+-> logo
+-> motd
+-> delete need confirm
+-> add sql box
+-> clean up css misformat
+-> cassandra
+-> readme

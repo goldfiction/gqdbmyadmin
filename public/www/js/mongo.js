@@ -104,4 +104,26 @@ $(document).ready(function () {
             }
         });
     })
+        $("#sqlButton").on("click", function () {
+        data = {
+            key: {},
+            data: {},
+            SQL: $("#findblock").val(),
+            url: $("#connectinput").val(),
+            db: $("#dbinput").val()
+        };
+        console.log(JSON.stringify(data))
+        $.ajax({
+            url: '/mongo/sql',
+            type: 'POST', // Specify the method here
+            data: data,
+            success: function (result) {
+                console.log(result)
+                alert("SQL executed: \n"+result)
+            },
+            error: function(xhr, status, error) {
+                alert("Error SQL:"+ error.message);
+            }
+        });
+    })
 });

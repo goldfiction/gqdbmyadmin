@@ -21,7 +21,7 @@ block content
                 label find
                 button#findButton Find
                 button#deleteButton Delete
-                button#executeButton Exec
+                button#executeButton SQL
                 br
                 textarea#findblock.input(row=1) {}
                 br
@@ -39,5 +39,6 @@ block content
                 textarea#optionblock.input(row=3) {}
                 br
 
-            div#datacontainer.box
-                table#datatable
+            div#datacontainerOuter.box
+                div#datacontainerInner
+                    table#datatable

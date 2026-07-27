@@ -3,11 +3,11 @@ extends layout
 block content
     script(src="/js/mysql.js")
     .container
-        .col-lg-12
-            h3 mysql view
-            a(href="/") <-Back
-            br
+        #datacontainer.col-lg-12
             div#findform.box
+                h3 mysql view
+                a(href="/") <-Back
+                br
                 label connect
                 button Import
                 button Export
@@ -30,6 +30,7 @@ block content
                 label find
                 button#findButton Find
                 button#deleteButton Delete
+                button#sqlButton SQL
                 br
                 textarea#findblock.input(row=1) {}
                 br
@@ -39,11 +40,13 @@ block content
                 textarea#datablock.input(row=10) {}
                 br
                 label option
-                input(type='checkbox', name='useoption', checked=false)
+                input(type='checkbox', name='useoption', checked=true)
                 label use option
                 br
-                textarea#optionblock.input(row=3) {}
+                textarea#optionblock.input(row=3) {
+                    |   "limit":200
+                    |}
                 br
-
-            div#datacontainer.box
-                table#datatable
+            div#datacontainerOuter.box
+                div#datacontainerInner
+                    table#datatable

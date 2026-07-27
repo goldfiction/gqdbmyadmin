@@ -41,10 +41,11 @@ isConnected=@isConnected
     if o.reconnect||(!r)
       mongodb.connect o.url,{useUnifiedTopology: true},(e, client)->
         db=client.db(o.db)
-        collection=db.collection(o.collection)
         o.clientObj=client
         o.dbObj=db
-        o.collectionObj=collection
+        if o.collection
+          collection=db.collection(o.collection)
+          o.collectionObj=collection
         cb e,o
     else
       cb e,o
@@ -147,6 +148,15 @@ update=@update
         cb e,result
         #o.clientObj.close()
 
+@sql=(o,cb)->
+  doconnect o,(e,o)->
+    try
+      console.log o
+      result=await o.dbObj.command(JSON.parse(o.SQL))
+      cb null,result
+    catch error
+      cb error
+
 mongolib=this
 keepO=null
 @appHandler=(app)->
@@ -190,6 +200,17 @@ keepO=null
         log docs
         res.send 200,JSON.stringify(docs)
   
+  app.post "/mongo/sql",(req,res)->
+    o=req.body||keepO
+    log o
+    mongolib.sql o,(e,docs)->
+      if e
+        log e
+        res.send 404,e.Message
+      else
+        log docs
+        res.send 200,JSON.stringify(docs)
+
   app.post "/mongo/update",(req,res)->
     o=req.body||keepO
     mongolib.update o,(e,r)->

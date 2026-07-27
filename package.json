@@ -12,6 +12,8 @@
     "gqdoq": "",
     "gqexpress": "",
     "gqmysql2": "",
+    "gqmysql":"",
+    "mysql":"",
     "mongodb": "^3.7.4",
     "nedb": "",
     "sjson5": ""

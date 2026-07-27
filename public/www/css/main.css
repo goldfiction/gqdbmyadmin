@@ -1,10 +1,18 @@
+html
+{
+    height:100%;
+    overflow-y:scroll;
+}
 body
 {
+    height:100%;
     background-color:#555;
 }
 .container
 {
     background-color:#EEE;
+    height:100%;
+    margin: 0 auto;
 }
 .input
 {
@@ -19,15 +27,25 @@ button,label{
 }
 #findform{
     display:inline-block;
+    height:100%;
+    overflow-y:auto;
     width:29%; align-content: start; align-items: start; vertical-align: top;
 }
 #datacontainer{
-    display:inline-block;
-    padding:10px;
-    width:70%;
     height:100%;
-    overflow:scroll;
+    display:flex;
 }
 td:hover{
     background-color: #EEF;
+}
+#datacontainerInner{
+    height: 100%;
+    overflow-y: auto;
+}
+
+#datacontainerOuter {
+    padding:10px;
+    width:70%;
+    height:100%;
+    overflow-y: auto;
 }

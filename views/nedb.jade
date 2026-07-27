@@ -3,11 +3,11 @@ extends layout
 block content
     script(src="/js/nedb.js")
     .container
-        .col-lg-12
-            h3 nedb view
-            a(href="/") <-Back
-            br
+        #datacontainer.col-lg-12
             div#findform.box
+                h3 nedb view
+                a(href="/") <-Back
+                br
                 label connect
                 button#connectButton Connect
                 button Import
@@ -37,5 +37,6 @@ block content
                 textarea#optionblock.input(row=3) {}
                 br
 
-            div#datacontainer.box
-                table#datatable
+            div#datacontainerOuter.box
+                div#datacontainerInner
+                    table#datatable

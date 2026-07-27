@@ -39,6 +39,17 @@ getConnection = function () {
     }
 }
 
+dataTable = function (data) {
+    dataArray = data;
+    $("#datatable").html("<tbody></tbody>")
+    $tableBody = $('#datatable tbody');
+    $tableBody.empty();
+    $.each(data, function (index, item) {
+        const row = "<tr><td onclick=\"selectdata(" + index + ")\"><pre>" + JSON.stringify(item, null, 2) + "</pre></td></tr>";
+        $tableBody.append(row);
+    });
+}
+
 $(document).ready(function () {
     $("#findButton").on("click", function () {
         console.log(JSON.parse($("#findblock").val()))
@@ -50,15 +61,10 @@ $(document).ready(function () {
         $.post("/mysql/read", data,function (data, status) {
             console.log(data)
             //$("#data").text(JSON.stringify(JSON.parse(data), null, 2))
-            data = JSON.parse(data)
-            dataArray = data;
-            $("#datatable").html("<tbody></tbody>")
-            $tableBody = $('#datatable tbody');
-            $tableBody.empty();
-            $.each(data, function(index, item) {
-            const row = "<tr><td onclick=\"selectdata("+index+")\"><pre>"+JSON.stringify(item,null,2)+"</pre></td></tr>";
-            $tableBody.append(row);
-            });
+            try {
+                data = JSON.parse(data)
+                dataTable(data)
+            } catch (e) { }
         })
     })
 
@@ -66,6 +72,7 @@ $(document).ready(function () {
         data={
             key: parseJSONNum($("#findblock").val()) || {},
             data: parseJSONNum($("#datablock").val()) || {},
+            limit:JSON.parse($("#optionblock").val()).limit||200,
             connection: getConnection()
         }
         console.log(data)
@@ -86,12 +93,36 @@ $(document).ready(function () {
         data = {
             key: parseJSONNum($("#findblock").val()),
             data: parseJSONNum($("#datablock").val()),
+            limit:JSON.parse($("#optionblock").val()).limit||200,
             connection: getConnection()
         };
         //console.log(JSON.stringify(data))
         $.post('/mysql/upsert', data).done(function (result, status) {
             console.log(result)
             alert("entry upserted")
+        }).fail(function(xhr, status, error) {
+            alert("Error upserting:"+ error.message);
+        });
+    })
+
+    $("#sqlButton").on("click", function () {
+        data = {
+            key: {},
+            data: {},
+            SQL: $("#findblock").val(),
+            allowDirectQuery:true,
+            limit:JSON.parse($("#optionblock").val()).limit||200,
+            connection: getConnection()
+        };
+        //console.log(JSON.stringify(data))
+        $.post('/mysql/read', data).done(function (result, status) {
+            console.log(result)
+            alert("SQL executed")
+            try {
+                data = JSON.parse(result)
+                dataTable(data)
+            } catch (e) { }
+
         }).fail(function(xhr, status, error) {
             alert("Error upserting:"+ error.message);
         });
